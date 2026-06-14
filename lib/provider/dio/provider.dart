@@ -1,7 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+part 'provider.g.dart';
+
+@riverpod
+ApiClient apiClient(Ref ref) {
+  return ApiClient();
+}
 
 class ApiClient {
   final Dio _dio = Dio(

@@ -1,18 +1,16 @@
 import 'package:button_app/model/iss/model.dart';
 import 'package:button_app/provider/dio/provider.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final issProvider = Provider<IssNotifier>((ref) => IssNotifier(ref));
+part 'provider.g.dart';
 
-class IssNotifier {
-  final Ref _ref;
-
-  const IssNotifier(this._ref);
+@riverpod
+class IssNotifier extends _$IssNotifier {
+  @override
+  void build() {}
 
   Future<IssPosition> fetch() async {
-    final response = await _ref
-        .read(apiClientProvider)
-        .get('/satellites/25544');
+    final response = await ref.read(apiClientProvider).get('/satellites/25544');
     return IssPosition.fromJson(response.data as Map<String, dynamic>);
   }
 }

@@ -38,16 +38,6 @@ class ControlPanel extends StatelessWidget {
               value: '${position.velocity.toStringAsFixed(0)} km/h',
             ),
             _Metric(label: 'VIS', value: position.visibility.toUpperCase()),
-            const SizedBox(height: 28),
-            const Text(
-              '急に本物っぽい情報が流れています',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFFE8FBFF),
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
           ],
         ),
       ),

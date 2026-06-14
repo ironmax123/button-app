@@ -89,7 +89,22 @@ lib/
 ```
 
 既存の `lib/ui/home.dart` と `lib/ui/components/buttons.dart` は、参照リポジトリに合わせて `lib/ui/home/screen.dart` と `lib/ui/home/components/buttons.dart` に寄せる。
-ただし、今回の規模では `freezed` / `json_serializable` / `riverpod_generator` は追加しない。生成コードが増えるため、Model と ViewModel は手書きで実装する。
+参照リポジトリと同じく、`riverpod_generator` / `freezed` / `json_serializable` を使い、`*.g.dart` と `*.freezed.dart` を生成する。
+
+生成コード対象:
+
+- `provider/dio/provider.dart`
+  - `@riverpod` でAPIクライアントを提供する。
+  - `provider.g.dart` を生成する。
+- `provider/iss/provider.dart`
+  - `@riverpod` NotifierでISS API取得処理を提供する。
+  - `provider.g.dart` を生成する。
+- `model/iss/model.dart`
+  - `freezed` と `json_serializable` でISS APIレスポンスを型定義する。
+  - `model.freezed.dart` と `model.g.dart` を生成する。
+- `ui/iss_control_room/view_model.dart`
+  - `@riverpod` ViewModelでISS画面の非同期Stateを管理する。
+  - `view_model.freezed.dart` と `view_model.g.dart` を生成する。
 
 ## 画面デザイン
 

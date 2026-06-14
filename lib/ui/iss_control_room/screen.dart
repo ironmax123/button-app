@@ -20,7 +20,12 @@ class IssControlRoomScreen extends ConsumerWidget {
           children: [
             const _RoomGrid(),
             iss.when(
-              data: (position) => _LoadedRoom(position: position),
+              data: (state) => _LoadedRoom(
+                position: state.position,
+                onReload: () {
+                  ref.read(issControlRoomViewModelProvider.notifier).reload();
+                },
+              ),
               error: (error, stackTrace) => const _SignalLostRoom(),
               loading: () => const _LoadingRoom(),
             ),
@@ -33,17 +38,19 @@ class IssControlRoomScreen extends ConsumerWidget {
 
 class _LoadedRoom extends StatelessWidget {
   final IssPosition position;
+  final VoidCallback onReload;
 
-  const _LoadedRoom({required this.position});
+  const _LoadedRoom({required this.position, required this.onReload});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
-        const StatusStrip(
+        StatusStrip(
           label: 'ORBITAL RESPONSE RECEIVED',
           value: 'LOW EARTH ORBIT CHANNEL OPEN',
+          trailing: _ReloadButton(onPressed: onReload),
         ),
         const SizedBox(height: 16),
         LayoutBuilder(
@@ -78,6 +85,31 @@ class _LoadedRoom extends StatelessWidget {
           value: 'ISS HAS ENTERED THE CHAT',
         ),
       ],
+    );
+  }
+}
+
+class _ReloadButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _ReloadButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      width: 40,
+      child: IconButton(
+        tooltip: 'Reload ISS position',
+        padding: EdgeInsets.zero,
+        style: IconButton.styleFrom(
+          foregroundColor: const Color(0xFF7CF7D4),
+          side: const BorderSide(color: Color(0xFF00E5FF), width: 1.2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(Icons.refresh),
+      ),
     );
   }
 }

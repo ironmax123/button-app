@@ -3,21 +3,35 @@ import 'dart:math' as math;
 import 'package:button_app/model/iss/model.dart';
 import 'package:flutter/material.dart';
 
-class CyberEarth extends StatelessWidget {
+class CyberEarth extends StatefulWidget {
   final IssPosition position;
 
   const CyberEarth({super.key, required this.position});
 
   @override
+  State<CyberEarth> createState() => _CyberEarthState();
+}
+
+class _CyberEarthState extends State<CyberEarth> {
+  double _rotation = 0;
+
+  @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFF061018).withValues(alpha: 0.9),
-        border: Border.all(color: const Color(0xFF183D4A), width: 1.5),
-      ),
-      child: CustomPaint(
-        painter: _CyberEarthPainter(position),
-        child: const SizedBox.expand(),
+    return GestureDetector(
+      onHorizontalDragUpdate: (details) {
+        setState(() {
+          _rotation += details.delta.dx * 0.012;
+        });
+      },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF061018).withValues(alpha: 0.9),
+          border: Border.all(color: const Color(0xFF183D4A), width: 1.5),
+        ),
+        child: CustomPaint(
+          painter: _CyberEarthPainter(widget.position, _rotation),
+          child: const SizedBox.expand(),
+        ),
       ),
     );
   }
@@ -25,8 +39,9 @@ class CyberEarth extends StatelessWidget {
 
 class _CyberEarthPainter extends CustomPainter {
   final IssPosition position;
+  final double rotation;
 
-  const _CyberEarthPainter(this.position);
+  const _CyberEarthPainter(this.position, this.rotation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -68,7 +83,7 @@ class _CyberEarthPainter extends CustomPainter {
     }
 
     for (var i = -2; i <= 2; i++) {
-      final x = center.dx + i * radius / 3;
+      final x = center.dx + math.sin(rotation + i * 0.8) * radius * 0.58;
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(x, center.dy),
@@ -116,7 +131,9 @@ class _CyberEarthPainter extends CustomPainter {
   }
 
   Offset _markerOffset(Offset center, double radius) {
-    final x = center.dx + (position.longitude / 180) * radius;
+    final adjustedLongitude = position.longitude + rotation * 180 / math.pi;
+    final normalizedLongitude = ((adjustedLongitude + 180) % 360) - 180;
+    final x = center.dx + (normalizedLongitude / 180) * radius;
     final y = center.dy - (position.latitude / 90) * radius;
     final raw = Offset(x, y);
     final vector = raw - center;
@@ -131,6 +148,7 @@ class _CyberEarthPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CyberEarthPainter oldDelegate) {
     return oldDelegate.position.latitude != position.latitude ||
-        oldDelegate.position.longitude != position.longitude;
+        oldDelegate.position.longitude != position.longitude ||
+        oldDelegate.rotation != rotation;
   }
 }
