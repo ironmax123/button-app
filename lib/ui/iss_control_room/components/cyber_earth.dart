@@ -1,0 +1,136 @@
+import 'dart:math' as math;
+
+import 'package:button_app/model/iss/model.dart';
+import 'package:flutter/material.dart';
+
+class CyberEarth extends StatelessWidget {
+  final IssPosition position;
+
+  const CyberEarth({super.key, required this.position});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF061018).withValues(alpha: 0.9),
+        border: Border.all(color: const Color(0xFF183D4A), width: 1.5),
+      ),
+      child: CustomPaint(
+        painter: _CyberEarthPainter(position),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _CyberEarthPainter extends CustomPainter {
+  final IssPosition position;
+
+  const _CyberEarthPainter(this.position);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) * 0.36;
+
+    final glowPaint = Paint()
+      ..color = const Color(0xFF00E5FF).withValues(alpha: 0.12)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
+    canvas.drawCircle(center, radius * 1.08, glowPaint);
+
+    final earthPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF123B66), Color(0xFF061522)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, earthPaint);
+
+    final outlinePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0xFF00E5FF);
+    canvas.drawCircle(center, radius, outlinePaint);
+
+    final linePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0xFF7CF7D4).withValues(alpha: 0.48);
+
+    for (var i = -2; i <= 2; i++) {
+      final y = center.dy + i * radius / 3;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(center.dx, y),
+          width: radius * 2,
+          height: radius / 3,
+        ),
+        linePaint,
+      );
+    }
+
+    for (var i = -2; i <= 2; i++) {
+      final x = center.dx + i * radius / 3;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(x, center.dy),
+          width: radius / 2.5,
+          height: radius * 2,
+        ),
+        linePaint,
+      );
+    }
+
+    final marker = _markerOffset(center, radius);
+    final markerGlow = Paint()
+      ..color = const Color(0xFFFFE66D).withValues(alpha: 0.45)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    canvas.drawCircle(marker, 10, markerGlow);
+
+    final markerPaint = Paint()..color = const Color(0xFFFFE66D);
+    canvas.drawCircle(marker, 5, markerPaint);
+
+    final labelPainter = TextPainter(
+      text: const TextSpan(
+        text: 'ISS',
+        style: TextStyle(
+          color: Color(0xFFFFE66D),
+          fontSize: 14,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    labelPainter.paint(canvas, marker + const Offset(12, -20));
+
+    final titlePainter = TextPainter(
+      text: const TextSpan(
+        text: 'ORBITAL POSITION MAP',
+        style: TextStyle(
+          color: Color(0xFFE8FBFF),
+          fontSize: 18,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: size.width - 32);
+    titlePainter.paint(canvas, const Offset(16, 16));
+  }
+
+  Offset _markerOffset(Offset center, double radius) {
+    final x = center.dx + (position.longitude / 180) * radius;
+    final y = center.dy - (position.latitude / 90) * radius;
+    final raw = Offset(x, y);
+    final vector = raw - center;
+
+    if (vector.distance <= radius) {
+      return raw;
+    }
+
+    return center + Offset.fromDirection(vector.direction, radius * 0.92);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CyberEarthPainter oldDelegate) {
+    return oldDelegate.position.latitude != position.latitude ||
+        oldDelegate.position.longitude != position.longitude;
+  }
+}

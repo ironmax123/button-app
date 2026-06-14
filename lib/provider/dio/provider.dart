@@ -1,0 +1,23 @@
+import 'package:dio/dio.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+
+class ApiClient {
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://api.wheretheiss.at/v1',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+      headers: {'Content-Type': 'application/json'},
+    ),
+  );
+
+  Future<Response<dynamic>> get(String endpoint) async {
+    try {
+      return await _dio.get(endpoint);
+    } on DioException catch (error) {
+      throw Exception(error.message ?? 'Network signal lost');
+    }
+  }
+}
